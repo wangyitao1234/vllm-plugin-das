@@ -18,7 +18,11 @@ from .environment import register_compile_factors, rms_norm_enabled
 from .version import TARGET_VLLM_RELEASE
 
 
-_CAPABILITIES = frozenset({"lightop-rms-norm", "qwen3vl-tie-word-embeddings"})
+_CAPABILITIES = frozenset({
+    "lightop-rms-norm",
+    "qwen3vl-tie-word-embeddings",
+    "qwen3-asr-cpu-metadata",
+})
 _IMPLEMENTED_EXTENSION_API_VERSION = 1
 _activation_lock = threading.Lock()
 _activated = False
@@ -172,6 +176,21 @@ def activate_extension(context: ExtensionContext) -> None:
             raise DasExtensionError(
                 f"cannot register DAS operator capabilities: {error}"
             ) from error
+        if "qwen3-asr-cpu-metadata" in context.requested_capabilities:
+            from vllm.model_executor.models.registry import ModelRegistry
+
+            arch = "Qwen3ASRForConditionalGeneration"
+            entry = ModelRegistry.models.get(arch)
+            if (
+                getattr(entry, "module_name", None)
+                != "vllm.model_executor.models.qwen3_asr"
+                or getattr(entry, "class_name", None) != arch
+            ):
+                raise DasExtensionError("Qwen3-ASR requires the Core model entry")
+            ModelRegistry.register_model(
+                arch,
+                "hcu_vllm_das.models.qwen3_asr:HcuQwen3ASRForConditionalGeneration",
+            )
         _activated = True
 
 
