@@ -24,6 +24,7 @@ EXPECTED_ENTRY_POINTS = {
         "das_hcu_flash": "hcu_vllm_das.flash_activation:extension_spec",
         "das_hcu_slimquant": "hcu_vllm_das.slimquant_activation:extension_spec",
         "das_hcu_qwen4_qsa": "hcu_vllm_das.qwen4_qsa_activation:extension_spec",
+        "das_hcu_qwen3_asr_cpu_metadata": "hcu_vllm_das.qwen3_asr_activation:extension_spec",
         "das_hcu_qwen4_moe": "hcu_vllm_das.qwen4_moe_activation:extension_spec",
         "das_hcu_aiter_int8": "hcu_vllm_das.int8_activation:extension_spec",
         "das_hcu_dsv41": "hcu_vllm_das.dsv41_activation:extension_spec",
@@ -171,6 +172,8 @@ def test_built_wheel_contains_only_the_new_plugin_namespace(tmp_path: Path) -> N
     assert "hcu_vllm_das/dsv41_activation.py" in names
     assert "hcu_vllm_das/hyv4_flash_config_activation.py" in names
     assert "hcu_vllm_das/hyv4_flash_model_activation.py" in names
+    assert "hcu_vllm_das/qwen3_asr_activation.py" in names
+    assert "hcu_vllm_das/models/qwen3_asr.py" in names
     for module in ("model", "attention", "dfly", "dfly_compat", "quantization", "vl_model", "sparse_backend"):
         assert f"hcu_vllm_das/models/hy_v4_flash/{module}.py" in names
     assert "hcu_vllm_das/models/hy_v4_flash/configs.py" in names
