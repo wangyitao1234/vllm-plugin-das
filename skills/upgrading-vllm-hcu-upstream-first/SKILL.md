@@ -36,6 +36,16 @@ for GLM-5.2 W4A8, GLM-4.7 W8A8, DeepSeek-R1 W4A8 and HY4 Flash. They record the
 validated server commands, provider ownership and the evidence to repeat after
 a Core, Adapter, Plugin or DTK upgrade.
 
+## Qwen3-ASR audio tower metadata
+
+Follow the v0.33 Core Qwen3-ASR processor and model registry. The processor
+already marks feature lengths `keep_on_cpu`. Check for a later device transfer
+in `_process_audio_input` and keep metadata on CPU through the tower and
+embedding split when the optional extension is selected. Cumulative attention
+lengths and gather indices still need to reach the device. Revalidate against
+the pinned Core on every rebase. Use the [plugin guide](../../adapter_extension/README.md#qwen3-asr-audio-encoder-metadata)
+for activation and the same-input validation scope.
+
 ## v0.33 hybrid Mamba prefix caching
 
 For the official v0.33.0 release line, do not use the historical
