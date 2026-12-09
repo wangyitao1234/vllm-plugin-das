@@ -286,6 +286,32 @@ performance need their own installed-artifact validation. See the
 [model integration and runtime gates](../docs/hy4_flash.md). In particular,
 HiSparse plus DFly or an unqualified Graph path remains unsupported.
 
+## Qwen3-ASR audio encoder metadata
+
+Require the `qwen3-asr-cpu-metadata` capability to select the optional audio
+tower for `Qwen3ASRForConditionalGeneration`. The extension uses the Core
+model registry. It inherits the Core processor, weight-loading paths, and
+language model. The shared Qwen3-Omni class remains the Core class.
+
+```bash
+VLLM_PLUGINS=hcu_adapter \
+HCU_ADAPTER_VLLM_REQUIRED_CAPABILITIES=qwen3-asr-cpu-metadata \
+vllm serve /path/to/Qwen3-ASR-0.6B --dtype bfloat16 \
+  --no-enable-prefix-caching --mm-processor-cache-gb 0
+```
+
+The optimized tower derives chunk lengths and valid convolution row indices on
+CPU. It transfers the row indices and the cumulative-length inputs to the
+device. The convolution, projection, and attention computations retain their
+Core ordering. Remove this capability from the requirements and restart to
+use the Core audio encoder.
+
+For qualification, compare identical mixed-length audio across the installed
+Core and the installed plugin wheel. Record the registry owner, transcript
+CER, throughput, latency, and a device trace of the encoder's indexing path.
+`tests/vllm033/test_qwen3_asr_cpu_metadata.py` compares valid-row order and
+attention lengths with Core using small convolution layers.
+
 ## DSV4.1 HCU decode defaults
 
 Eligible DSpark draft LL receive quantization, INT8 direct GEMM, and Shared
