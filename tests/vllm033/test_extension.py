@@ -138,7 +138,7 @@ def test_factory_declares_the_adapter_api_and_migrated_capabilities() -> None:
     assert spec.api_version == 1
     assert spec.priority == 100
     assert spec.capabilities == frozenset(
-        {"lightop-rms-norm", "qwen3vl-tie-word-embeddings"}
+        {"lightop-rms-norm", "qwen3vl-tie-word-embeddings", "qwen3-asr-cpu-metadata"}
     )
     assert spec.activate is extension.activate_extension
 
